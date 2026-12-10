@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`pyyaml` is pinned to 6.0.4** (was 6.0.3). It is a direct dependency
   that the lockfile resolves rather than pins in `requirements.in`, and a
   fresh compile moved it. `pyproject.toml` follows the lock.
+- **Docs site `undici` is 8.14.1** (was 8.11.2). `unifont` allows `^8.0.0`.
+  8.11.2 is inside CVE-2026-109383, CVE-2026-109829, CVE-2026-109869, and
+  CVE-2026-87018, all fixed in 8.12.2. The filesystem Trivy scan reads
+  `docs/site/package-lock.json`.
 
 ## [0.27.0] - 2026-10-20
 
