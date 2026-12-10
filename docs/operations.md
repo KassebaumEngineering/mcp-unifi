@@ -123,7 +123,7 @@ configure a provider in your own entrypoint.
 
 Stated carefully because the imprecise version would be wrong:
 `opentelemetry-api` **is** already present in `requirements.lock`, pinned at
-1.44.0, because `fastmcp-slim` depends on it. The API on its own is inert:
+1.46.1, because `fastmcp-slim` depends on it. The API on its own is inert:
 without an SDK-installed tracer provider it hands back a no-op tracer that
 creates no real spans and exports nothing.
 

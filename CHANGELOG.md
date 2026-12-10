@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- **`fastmcp` is pinned to 4.2.8** (was 4.1.0). That clears
+  GHSA-7xgj-8392-5q4r and GHSA-vqqp-x5qm-5qp4 (both fixed in 4.1.2) and
+  GHSA-53cj-f5h2-r9x2 (fixed in 4.2.7), plus the other FastMCP advisories
+  patched on the 4.x line through 4.2.7. `joserfc` moves from 1.7.5 to 1.7.7
+  because 4.2.8 requires `joserfc>=1.7.6`.
+
+### Changed
+
+- **`subscriptions/listen` change-event streams are off.** FastMCP 4.2.5
+  serves them by default and advertises `listChanged` and
+  `resources.subscribe`. This server does not publish catalog changes, so
+  `build_server` sets `enable_subscriptions_listen` to false before the
+  server is created — the same switch as
+  `FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN=false`. Set that variable to `true`
+  in the process environment to turn the streams on.
+- **`pyyaml` is pinned to 6.0.4** (was 6.0.3). It is a direct dependency
+  that the lockfile resolves rather than pins in `requirements.in`, and a
+  fresh compile moved it. `pyproject.toml` follows the lock.
+
 ## [0.27.0] - 2026-10-20
 
 ### Added
