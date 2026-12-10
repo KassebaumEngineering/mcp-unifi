@@ -19,7 +19,7 @@ So:
   extra (``pip install mcp-unifi[otel]``), which nothing installs by default.
   Stated precisely, because it matters: ``opentelemetry-api`` **is** already
   present transitively (``fastmcp-slim`` depends on it, and it is pinned at
-  1.44.0 in ``requirements.lock``). The API on its own is inert. Without an
+  1.46.1 in ``requirements.lock``). The API on its own is inert. Without an
   SDK-installed tracer provider it returns a no-op tracer, so a default
   deployment creates no real spans and exports nothing even if the flag were
   flipped on.

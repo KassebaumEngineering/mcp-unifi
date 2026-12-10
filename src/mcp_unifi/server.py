@@ -22,12 +22,14 @@ Transport: Streamable HTTP via FastMCP (current MCP spec).
 from __future__ import annotations
 
 import logging
+import os
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _pkg_version
 
 import fastmcp
 from fastmcp import FastMCP
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
+from pydantic import TypeAdapter
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
@@ -57,6 +59,11 @@ from mcp_unifi.responses import AdaptiveResponseMiddleware
 from mcp_unifi.scoping import WILDCARD, ScopeMiddleware, WriteGateMiddleware
 
 logger = logging.getLogger("mcp_unifi.server")
+
+#: Same bool parser FastMCP uses for ``FASTMCP_*`` settings, so an explicit
+#: ``true`` / ``false`` / ``1`` / ``0`` / ``yes`` / ``no`` / ``on`` / ``off``
+#: is accepted and anything else fails at server construction.
+_ENV_BOOL = TypeAdapter(bool)
 
 
 def _resolve_version() -> str:
@@ -149,6 +156,10 @@ def build_server(
     )
 
     auth_provider = _build_auth_provider(settings)
+    # Read at FastMCP construction. 4.2.5+ defaults this on; this server does
+    # not publish catalog changes, so the streams stay off unless the process
+    # environment says otherwise. See _configure_subscription_listen.
+    _configure_subscription_listen()
     mcp = FastMCP("UniFi", auth=auth_provider)
 
     @mcp.custom_route("/health", methods=["GET"])
@@ -263,6 +274,32 @@ def _build_auth_provider(settings: Settings) -> StaticTokenVerifier | None:
         extra={"client_ids": sorted(meta["client_id"] for meta in tokens.values())},
     )
     return StaticTokenVerifier(tokens=tokens)
+
+
+def _configure_subscription_listen() -> None:
+    """Turn off FastMCP 4.2.5+ ``subscriptions/listen`` change-event streams.
+
+    From 4.2.5 a server on the 2026-07-28 protocol advertises ``listChanged``
+    and ``resources.subscribe`` and accepts one long-lived
+    ``subscriptions/listen`` stream per client. This server does not publish
+    tool, prompt, or resource change events, so those streams stay off: the
+    server answers ``subscriptions/listen`` with method-not-found and
+    ``notify_*`` does nothing.
+
+    FastMCP reads ``FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN`` when it is imported
+    and defaults the flag to on, which is too early to be the only switch and
+    the wrong default here. The flag is applied again immediately before
+    :class:`FastMCP` is constructed, which is when FastMCP reads it. An
+    explicit value in the process environment still wins, so
+    ``FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN=true`` turns the streams on and
+    ``false`` keeps them off. The variable does not have to be set before
+    import.
+    """
+    raw = os.environ.get("FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN")
+    if raw is None or raw.strip() == "":
+        fastmcp.settings.enable_subscriptions_listen = False
+        return
+    fastmcp.settings.enable_subscriptions_listen = _ENV_BOOL.validate_python(raw.strip())
 
 
 #: Seconds an abandoned streamable-http session survives before the SDK reaps

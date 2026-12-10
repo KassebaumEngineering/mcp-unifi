@@ -2,7 +2,7 @@
 
 The suite runs against whatever the normal dev lockfile installs, and adds
 **nothing** for tracing. Checked while writing these tests:
-``opentelemetry-api==1.44.0`` is already in ``requirements.lock`` and
+``opentelemetry-api==1.46.1`` is already in ``requirements.lock`` and
 ``requirements-dev.lock``, pulled in transitively by ``fastmcp-slim``. The SDK
 and the OTLP exporter are not, and neither is a tracer provider, so the API
 hands back a no-op tracer and nothing is ever exported.

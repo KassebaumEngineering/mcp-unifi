@@ -62,6 +62,14 @@ Only required when `MCP_UNIFI_MODULES_ENABLED` includes `access` and `STUB_MODE=
 | `MCP_HOST` | string | `0.0.0.0` | no | Bind address (Streamable HTTP only). |
 | `MCP_PORT` | int (1-65535) | `3714` | no | Listen port (Streamable HTTP only). |
 
+## Change-event streams
+
+FastMCP 4.2.5 serves `subscriptions/listen` on 2026-07-28 connections by default: the server advertises `listChanged` and `resources.subscribe`, and a client can hold one open listen stream for as long as it stays connected. This server does not publish tool, prompt, or resource change events, so those streams are off. `build_server` sets `fastmcp.settings.enable_subscriptions_listen = False` before the server is created, which is the same switch as `FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN=false`. With the streams off, `subscriptions/listen` is answered with method-not-found and `notify_*` does nothing. Handshake-era clients are unaffected.
+
+| Variable | Type | Default | Required | Notes |
+|---|---|---|---|---|
+| `FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN` | bool | `false` (this server) | no | FastMCP's own default is `true`. This server forces `false` when the variable is unset. Set `true` in the process environment to serve listen streams. The value is applied when the server is created, so it does not have to be set before `fastmcp` is imported. |
+
 ## HTTP authentication
 
 The Streamable HTTP transport is secure by default. See the [Authentication guide](/mcp-unifi/guides/auth/) for the full model.
